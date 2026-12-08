@@ -2,7 +2,7 @@
 import { useState } from 'react';
 
 export default function Gallery({ product }) {
-  const images = [...new Set([product.image, ...(product.gallery || [])].filter(Boolean))];
+  const images = [...new Set([...(product.gallery || [])].filter(Boolean))];
   const [active, setActive] = useState(images[0]);
   return (
     <div className="gallery">
