@@ -36,13 +36,13 @@ export function Shell({ children }) {
           <Link href="/" className="brand" aria-label="Fanvil India home">
             <img src="/assets/images/logo/logoo.webp" alt="Fanvil India" height="44" />
           </Link>
+          <MobileNav links={links} />
           <form action="/products" className="search" role="search">
             <Icon name="search" size={18} />
             <input name="q" placeholder="Search phones, intercoms, headsets…" aria-label="Search products" />
-            <button aria-label="Search">Search</button>
+            <button type="submit" aria-label="Search"><span>Search</span><Icon name="search" size={19} /></button>
           </form>
           <a className="hcall" href={SITE.tel}><span><Icon name="phone" size={18} /></span><div><small>Call sales</small><strong>{SITE.phone}</strong></div></a>
-          <MobileNav links={links} />
         </div>
         <div className="navbar">
           <div className="wrap navbar-in">
