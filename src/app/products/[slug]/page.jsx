@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { PageHead, ProductCard } from '@/components/Shell';
+import { ProductCard } from '@/components/Shell';
 import Gallery from '@/components/Gallery';
 import Icon from '@/components/Icon';
+import ProductInfoTabs from '@/components/ProductInfoTabs';
 import { products, findProduct } from '@/lib/data';
+import productDetails from '@/data/product-details.json';
 
 export const generateStaticParams = () => products.map((p) => ({ slug: p.slug }));
 export async function generateMetadata({ params }) {
@@ -16,29 +18,80 @@ export default async function Product({ params }) {
   const { slug } = await params;
   const p = findProduct(slug);
   if (!p) notFound();
+  const { summary, overview = [], specifications = [], tables = [], datasheets = [] } = productDetails[slug] ?? {};
   const related = products.filter((x) => x.categorySlug === p.categorySlug && x.slug !== p.slug).slice(0, 4);
   return (
     <>
-      <PageHead title={p.name} crumbs={[['/shop', 'Products']]} />
-      <div className="wrap section detail">
-        <Gallery product={p} />
-        <div>
-          <Link className="tag" href={`/shop?category=${p.categorySlug}`}>{p.category}</Link>
-          <h2>{p.name}</h2>
-          <p className="lead">{p.description}</p>
-          {p.features?.length > 0 && (
-            <ul className="checks">{p.features.map((f, k) => <li key={k}><Icon name="check" size={18} />{f}</li>)}</ul>
-          )}
-          <div className="quotebox">
-            <div><h4>Get pricing for this model</h4><p>Share your requirements and we'll help you plan.</p></div>
-            <Link className="btn btn-red" href={`/contact?product=${encodeURIComponent(p.name)}`}>Enquire now <Icon name="arrowUR" size={16} /></Link>
+      <section className="wrap product-layout">
+        <nav className="crumbs product-crumbs" aria-label="Breadcrumb">
+          <Link href="/">Home</Link><Icon name="right" size={14} />
+          <Link href="/products">Products</Link><Icon name="right" size={14} />
+          <Link href={`/products?category=${p.categorySlug}`}>{p.category}</Link>
+        </nav>
+        <header className="detail">
+          <Gallery product={p} />
+          <div className="product-intro">
+            <h1>{p.name}</h1>
+            <Link className="btn btn-red" href={`/contact?product=${encodeURIComponent(p.name)}`}>
+              Enquire about this product <Icon name="arrowUR" size={16} />
+            </Link>
           </div>
-          <a className="more-link" href={p.source} target="_blank" rel="noreferrer">Official specifications &amp; resources <Icon name="arrowUR" size={16} /></a>
-        </div>
-      </div>
+        </header>
+        <ProductInfoTabs key={p.slug} specifications={(specifications.length > 0 || tables.length > 0) && (
+          <div className="product-technical">
+            {specifications.length > 0 && (
+              <dl className="product-specs">
+                {specifications.map(([label, value], index) => (
+                  <div key={`${label}-${index}`}><dt>{label}</dt><dd>{value}</dd></div>
+                ))}
+              </dl>
+            )}
+            {tables.map((rows, index) => (
+              <div className="product-table-scroll" key={index} tabIndex={0} role="region" aria-label="Technical specifications table">
+                <table className="product-table">
+                  <tbody>
+                    {rows.map((row, rowIndex) => (
+                      <tr key={rowIndex}>
+                        {row.map(({ text, cols, rows: span, heading }, columnIndex) => {
+                          const Cell = heading ? 'th' : 'td';
+                          return <Cell key={columnIndex} colSpan={cols} rowSpan={span}>{text}</Cell>;
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ))}
+          </div>
+        )} downloads={datasheets.length > 0 && (
+          <ul className="product-downloads">
+            {datasheets.map(({ path, name }) => (
+              <li key={path}>
+                <a className="product-download" href={path} download={name}>
+                  <Icon name="download" size={20} />
+                  <span>{datasheets.length === 1 ? 'Download datasheet (PDF)' : name}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}>
+          <div className="product-overview">
+            {(summary || p.description) && <p className="lead">{summary || p.description}</p>}
+            {!overview.length && p.features?.length > 0 && (
+              <ul className="checks">{p.features.map((f, index) => <li key={index}><Icon name="check" size={18} />{f}</li>)}</ul>
+            )}
+            {overview.map(({ image, text, width, height, heading, items }, index) => {
+              if (image) return <img key={image} src={image} width={width} height={height} alt={`${p.name} detail graphic ${index + 1}`} loading="lazy" decoding="async" />;
+              if (heading) return <h2 key={index}>{text}</h2>;
+              if (items) return <ul key={index}>{items.map((item) => <li key={item}>{item}</li>)}</ul>;
+              return <p key={index}>{text}</p>;
+            })}
+          </div>
+        </ProductInfoTabs>
+      </section>
       {related.length > 0 && (
         <section className="wrap section">
-          <div className="shead"><div><span className="kicker">Related</span><h2>More in this category</h2></div></div>
+          <div className="shead"><h2>More in this category</h2></div>
           <div className="grid g4">{related.map((x) => <ProductCard key={x.slug} product={x} />)}</div>
         </section>
       )}
