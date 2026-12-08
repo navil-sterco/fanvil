@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
-import Link from 'next/link';
 import Icon from './Icon';
+import NavLinks from './NavLinks';
 
 export default function MobileNav({ links }) {
   const [open, setOpen] = useState(false);
@@ -11,9 +11,9 @@ export default function MobileNav({ links }) {
         <Icon name={open ? 'close' : 'menu'} size={22} />
       </button>
       {open && (
-        <div className="mnav" onClick={() => setOpen(false)}>
-          {links.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
-        </div>
+        <nav className="mnav" aria-label="Mobile" onClick={() => setOpen(false)}>
+          <NavLinks links={links} />
+        </nav>
       )}
     </>
   );

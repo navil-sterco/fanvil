@@ -7,6 +7,8 @@ import ProductInfoTabs from '@/components/ProductInfoTabs';
 import { products, findProduct } from '@/lib/data';
 import productDetails from '@/data/product-details.json';
 
+const sentences = new Intl.Segmenter('en', { granularity: 'sentence' });
+
 export const generateStaticParams = () => products.map((p) => ({ slug: p.slug }));
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -19,6 +21,9 @@ export default async function Product({ params }) {
   const p = findProduct(slug);
   if (!p) notFound();
   const { summary, overview = [], specifications = [], tables = [], datasheets = [] } = productDetails[slug] ?? {};
+  const description = (summary || p.description || '').trim();
+  const shortDescription = sentences.segment(description).containing(0)?.segment.trim() ?? '';
+  const overviewDescription = description.slice(shortDescription.length).trimStart();
   const related = products.filter((x) => x.categorySlug === p.categorySlug && x.slug !== p.slug).slice(0, 4);
   return (
     <>
@@ -32,6 +37,7 @@ export default async function Product({ params }) {
           <Gallery product={p} />
           <div className="product-intro">
             <h1>{p.name}</h1>
+            {shortDescription && <p className="lead">{shortDescription}</p>}
             <Link className="btn btn-red" href={`/contact?product=${encodeURIComponent(p.name)}`}>
               Enquire about this product <Icon name="arrowUR" size={16} />
             </Link>
@@ -75,8 +81,8 @@ export default async function Product({ params }) {
             ))}
           </ul>
         )}>
-          <div className="product-overview">
-            {(summary || p.description) && <p className="lead">{summary || p.description}</p>}
+          {(overviewDescription || overview.length > 0 || p.features?.length > 0) && <div className="product-overview">
+            {overviewDescription && <p className="lead">{overviewDescription}</p>}
             {!overview.length && p.features?.length > 0 && (
               <ul className="checks">{p.features.map((f, index) => <li key={index}><Icon name="check" size={18} />{f}</li>)}</ul>
             )}
@@ -86,7 +92,7 @@ export default async function Product({ params }) {
               if (items) return <ul key={index}>{items.map((item) => <li key={item}>{item}</li>)}</ul>;
               return <p key={index}>{text}</p>;
             })}
-          </div>
+          </div>}
         </ProductInfoTabs>
       </section>
       {related.length > 0 && (

@@ -12,6 +12,8 @@ export default function ProductInfoTabs({ children, specifications, downloads })
     ['Downloads', downloads],
   ].filter(([, content]) => content);
 
+  if (!tabs.length) return null;
+
   function handleKeyDown(event, index) {
     let next;
     switch (event.key) {

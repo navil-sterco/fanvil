@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Icon, { categoryIcon } from './Icon';
 import MobileNav from './MobileNav';
+import NavLinks from './NavLinks';
 import Reveal from './Reveal';
 import { topCategories } from '@/lib/data';
 import { SITE } from '@/lib/site';
@@ -56,7 +57,7 @@ export function Shell({ children }) {
               </div>
             </details>
             <nav className="nav" aria-label="Main">
-              {links.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
+              <NavLinks links={links} />
             </nav>
           </div>
         </div>
